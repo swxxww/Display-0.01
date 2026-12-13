@@ -1,86 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Display Optimizer</title>
-
-<link rel="manifest" href="manifest.json">
-
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Display Optimizer">
-
-<style>
-body{
-  background:#000;
-  color:#fff;
-  font-family:-apple-system,sans-serif;
-  padding:20px;
-}
-
-.card{
-  background:#111;
-  border-radius:16px;
-  padding:16px;
-  margin:12px 0;
-}
-
-button{
-  background:#0A84FF;
-  color:white;
-  border:none;
-  border-radius:12px;
-  padding:12px;
-}
-</style>
-</head>
-
 <body>
 
 <h1>Display Optimizer</h1>
 
 <div class="card">
-  <h2>Status</h2>
-  <p id="status">Ready.</p>
+<h2>Display Performance</h2>
+
+<p>FPS: <span id="fps">Not Measured</span></p>
+<p>Frame Interval: <span id="frameTime">Not Measured</span></p>
+<p>Pixel Ratio: <span id="pixelRatio"></span></p>
+<p>Resolution: <span id="resolution"></span></p>
+<p>Wide Color: <span id="gamut"></span></p>
+<p>HDR: <span id="hdr"></span></p>
 </div>
 
 <div class="card">
-  <h2>Install Status</h2>
-  <p id="installState">Checking...</p>
+<h2>Install Status</h2>
+<p id="installState">Checking...</p>
 </div>
 
-<button onclick="runTest()">
-Run Test
+<div class="card">
+<h2>Offline Status</h2>
+<p id="offlineState">Checking...</p>
+</div>
+
+<div class="card">
+<h2>Motion Test</h2>
+
+<button onclick="measureFPS()">
+Measure For 10 Seconds
 </button>
 
-<script>
-function runTest(){
-  document.getElementById("status")
-    .textContent="Test completed.";
-}
+<div
+id="motionArea"
+style="
+position:relative;
+height:120px;
+background:#111;
+border-radius:12px;
+margin-top:15px;
+overflow:hidden;">
+</div>
 
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js");
-}
+</div>
 
-function updateInstall(){
+<div class="card">
+<h2>Screen Test Lab</h2>
 
-  const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
+<select id="patternSelect">
+<option value="grayscale">Grayscale Ramp</option>
+<option value="rgb">RGB Color Bars</option>
+<option value="black">Black Uniformity</option>
+<option value="white">White Uniformity</option>
+<option value="red">Red Pixels</option>
+<option value="green">Green Pixels</option>
+<option value="blue">Blue Pixels</option>
+</select>
 
-  document.getElementById("installState")
-    .textContent =
-      standalone
-      ? "Installed"
-      : "Open Share > Add to Home Screen";
-}
+<button onclick="drawPattern()">
+Apply Pattern
+</button>
 
-updateInstall();
-</script>
+<div
+id="patternArea"
+style="
+height:220px;
+margin-top:15px;
+border-radius:12px;
+overflow:hidden;">
+</div>
 
-</body>
-</html>
+</div>
+
+<div class="card">
+<h2>Diagnostic Report</h2>
+
+<button onclick="generateReport()">
+Generate Report
+</button>
+
+<pre id="report"></pre>
+
+</div>
