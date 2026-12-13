@@ -1,8 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Display Optimizer</title>
+
 <link rel="manifest" href="manifest.json">
 
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent">
-<meta name="apple-mobile-web-app-title"
-      content="Display Optimizer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Display Optimizer">
+
+<style>
+body{
+  background:#000;
+  color:#fff;
+  font-family:-apple-system,sans-serif;
+  padding:20px;
+}
+
+.card{
+  background:#111;
+  border-radius:16px;
+  padding:16px;
+  margin:12px 0;
+}
+
+button{
+  background:#0A84FF;
+  color:white;
+  border:none;
+  border-radius:12px;
+  padding:12px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Display Optimizer</h1>
+
+<div class="card">
+  <h2>Status</h2>
+  <p id="status">Ready.</p>
+</div>
+
+<div class="card">
+  <h2>Install Status</h2>
+  <p id="installState">Checking...</p>
+</div>
+
+<button onclick="runTest()">
+Run Test
+</button>
+
+<script>
+function runTest(){
+  document.getElementById("status")
+    .textContent="Test completed.";
+}
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js");
+}
+
+function updateInstall(){
+
+  const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+  document.getElementById("installState")
+    .textContent =
+      standalone
+      ? "Installed"
+      : "Open Share > Add to Home Screen";
+}
+
+updateInstall();
+</script>
+
+</body>
+</html>
