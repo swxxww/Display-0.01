@@ -1,23 +1,189 @@
-{
-  "name": "Display Optimizer",
-  "short_name": "Display",
-  "description": "Offline display diagnostics and iPad Reference Mode companion.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "icon-192.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
-    },
-    {
-      "src": "icon-512.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml"
-    }
-  ]
+<script>
+
+document.getElementById('pixelRatio').textContent =
+window.devicePixelRatio;
+
+document.getElementById('resolution').textContent =
+window.innerWidth + " x " +
+window.innerHeight;
+
+document.getElementById('gamut').textContent =
+matchMedia("(color-gamut:p3)").matches
+? "Supported"
+: "Standard";
+
+document.getElementById('hdr').textContent =
+matchMedia("(dynamic-range:high)").matches
+? "Supported"
+: "Not Reported";
+
+function updateInstall(){
+
+ const installed =
+ window.matchMedia("(display-mode:standalone)").matches
+ || navigator.standalone;
+
+ document.getElementById("installState")
+ .textContent =
+ installed
+ ? "Installed"
+ : "Open Share > Add To Home Screen";
 }
+
+function updateOffline(){
+
+ document.getElementById("offlineState")
+ .textContent =
+ navigator.onLine
+ ? "Online"
+ : "Offline";
+}
+
+window.addEventListener(
+"online",
+updateOffline
+);
+
+window.addEventListener(
+"offline",
+updateOffline
+);
+
+updateInstall();
+updateOffline();
+
+async function measureFPS(){
+
+ let frames = 0;
+
+ let start = performance.now();
+
+ let last = start;
+
+ let intervals = [];
+
+ function frame(now){
+
+   frames++;
+
+   intervals.push(
+     now - last
+   );
+
+   last = now;
+
+   if(now-start < 10000){
+
+      requestAnimationFrame(frame);
+
+   }else{
+
+      const fps =
+        (frames*1000)/(now-start);
+
+      const avg =
+       intervals.reduce(
+        (a,b)=>a+b,0
+       )/intervals.length;
+
+      document.getElementById("fps")
+      .textContent =
+      fps.toFixed(1)+" FPS";
+
+      document.getElementById("frameTime")
+      .textContent =
+      avg.toFixed(2)+" ms";
+   }
+ }
+
+ requestAnimationFrame(frame);
+}
+
+function drawPattern(){
+
+ let area =
+ document.getElementById(
+ "patternArea"
+ );
+
+ switch(
+ document.getElementById(
+ "patternSelect"
+ ).value
+ ){
+
+ case "grayscale":
+ area.style.background=
+ "linear-gradient(to right,black,white)";
+ break;
+
+ case "rgb":
+ area.style.background=
+ "linear-gradient(to right,red 33%,green 33%,green 66%,blue 66%)";
+ break;
+
+ case "black":
+ area.style.background=
+ "#000";
+ break;
+
+ case "white":
+ area.style.background=
+ "#fff";
+ break;
+
+ case "red":
+ area.style.background=
+ "red";
+ break;
+
+ case "green":
+ area.style.background=
+ "lime";
+ break;
+
+ case "blue":
+ area.style.background=
+ "blue";
+ break;
+ }
+}
+
+drawPattern();
+
+function generateReport(){
+
+ document.getElementById(
+ "report"
+ ).textContent =
+
+`Display Optimizer Report
+
+Resolution:
+${window.innerWidth} x ${window.innerHeight}
+
+Pixel Ratio:
+${window.devicePixelRatio}
+
+FPS:
+${document.getElementById("fps").textContent}
+
+Frame Interval:
+${document.getElementById("frameTime").textContent}
+
+Wide Color:
+${document.getElementById("gamut").textContent}
+
+HDR:
+${document.getElementById("hdr").textContent}
+
+Online:
+${navigator.onLine}
+`;
+}
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js");
+}
+
+</script>
